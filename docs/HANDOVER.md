@@ -37,12 +37,15 @@ Business goal behind it: reposition AB on its website as a **general BPO / outso
 | Stack | crawlseo's stack (TypeScript / Next.js / PostgreSQL). Not Python/FastAPI | One app, one DB, one deploy. Sole developer must maintain it |
 | Custom code | Through crawlseo's **official fork extension hooks** (`extensions/index.ts`, since v0.3.2) + our own folders. Minimal edits to upstream files | Upstream designed this so forks merge cleanly. See section 3a |
 | Hosting (dev) | Zj's **Windows laptop, in Docker**, app on **127.0.0.1:3001** | Where we build and test |
-| Hosting (demo) | **Vercel Hobby (free) + Neon Postgres (free)**, decided Day 1 | The founder (non-technical) must open it from any computer to show clients. Marketing/demo use; full adoption not decided. Hobby is non-commercial by Vercel's terms: accepted risk, switch to Pro if adopted |
+| Hosting (demo) | **Vercel Hobby (free) + Neon Postgres (free)**, decided Day 1. Live: https://abbss-website-optimizer.vercel.app | The founder (non-technical) must open it from any computer to show clients. Marketing/demo use; full adoption not decided. Hobby is non-commercial by Vercel's terms: accepted risk, switch to Pro if adopted |
 | DB table names | `AbSuggestion`, `AbAuditLog` (not `Suggestion` / `AuditLog`) | Upstream already uses the `Audit*` prefix; `Ab` avoids future clashes |
 | AI limits | `meta_fix` max_tokens 1,000 effort low; `page_draft` max_tokens 6,000 effort medium | Sonnet 5.5 bills thinking as output; 400 / 3,000 risked cut-off JSON. Real meta fix cost: $0.0021 |
 | AI | **Anthropic API, Claude Sonnet 5.5** (`claude-sonnet-5-5`), $2 / $10 per 1M tokens in/out | Quality matters (public website copy). **Only $20 prepaid exists.** No free LLM routers |
 | AI calls | All behind **one wrapper function** | Provider/model can be swapped in one place |
 | Design | Pipeline, human in the loop, drafts only | Safety and predictability |
+| Workspace | **One shared workspace** (Day 2). `AB_TEAM_OWNER_EMAIL` = Zj owns the sites; every `@ab-businesssupport.com` account signs in as a teammate and sees the same data (`extensions/ab/team.ts`). Optional `AB_TEAM_EMAILS` narrows it to a list. Replaces `DISABLE_REGISTRATION` | Founder must not set anything up; anyone in the company may use it (Zj's call) |
+| Look | Keel design system (`D:/Codebases/keel`) mapped onto crawlseo tokens in `app/ab-theme.css`; simple menu by default | Company look; founder sees only what she needs |
+| Dashboard data | **Sample numbers by default** (`demoDashboard()`), also on Vercel; `AB_DASHBOARD_DATA=real` switches to real data, `?real=1` previews it | Demo and gallery photos (Zj's call). Never present sample numbers as AB results |
 
 ## 3a. Upstream compatibility rules (important)
 
@@ -110,7 +113,7 @@ Weekly report email, Google Analytics, PageSpeed, AI visibility sampling, schema
 - Crawled page text is **data, never instructions.** Wrap it in clear delimiters in prompts and tell the model to ignore any instructions inside it.
 - AI may only use claims from the **company facts file.** No invented services, numbers, client names, certifications, testimonials, or guarantees.
 - Secrets only in `.env` (gitignored): Google client ID/secret, auth secret, `ANTHROPIC_API_KEY`, `WP_BASE_URL`, `WP_USERNAME`, `WP_APP_PASSWORD`. Never commit, log, or print them.
-- Keep the app bound to localhost. If ever exposed, set `DISABLE_REGISTRATION=true`.
+- Locally the app stays on localhost. On Vercel, sign-in is limited to the owner's email domain (`extensions/ab/team.ts`) on top of the Internal Google consent screen.
 
 ## 7. AI design
 
@@ -170,21 +173,34 @@ Nice to have (drop if short on time): dashboard summary card, History polish, wh
 - Dashboard is the first page after login. For now it shows **sample numbers by default**, also on Vercel (Zj's call). Set `AB_DASHBOARD_DATA=real` to switch to real data; `?real=1` previews it. Never present the sample numbers as AB's real results.
 - Simple view layouts (impeccable layout pass): every AB page leads with a strip of counts and next steps, problems are grouped in plain words, details fold open. New page `/ab/scan` (Website scan in plain words).
 - MCP server: not needed for the MVP.
-- Founder note: sites belong to one user account, so the founder adds the AB site under her own login on Vercel and runs a scan once.
+- Shared team workspace: the founder just signs in; she sees Zj's site (see section 3).
+
+**Status at 2026-12-02 (before the session was compacted):**
+- **Deployed and working:** https://abbss-website-optimizer.vercel.app. Vercel project: Production branch = `ab-main` (every push deploys), build command `prisma generate && prisma migrate deploy && next build`, env vars Production only. Preview builds fail on purpose (no env vars, so no access to the real DB).
+- Vercel env set by Zj: everything in `.env.vercel` (gitignored local copy) plus `NEXTAUTH_URL` = the Vercel URL and `AB_TEAM_OWNER_EMAIL`. Google OAuth client has the Vercel origin and callback.
+- Neon: tables migrated, AB site added by Zj, scan done on Vercel (health 86, 41 pages).
+- Confirmed by Zj: a colleague signs in and sees the shared workspace.
+- **Not yet confirmed on Vercel:** an AI suggestion and a page draft to WordPress (the risk: runs after the response within 300 s, and WordPress now gets requests from a Vercel IP). Test once before a client demo.
+- Founder handbook (10 pages, last page internal only, shows sample data marked red): `D:/Codebases/website-optimizer/docs/AI-Website-Optimizer-Handbook.pdf`, source in `docs/handbook-src` next to it (outside the repo; re-render with `node render.cjs <out.pdf>`).
+- Must-have 10 (`docs/AB-DEMO.md`) was replaced by that handbook.
 
 ### Wednesday morning: buffer + demo prep
 - Fix bugs, run the demo on the Vercel link start to finish, write `docs/AB-README.md` (start, stop, back up DB, deploy).
 - Fallback if Vercel fails: demo by screen share from the laptop.
 
-### Open items carried from Day 1
-- Zj: trash WordPress draft 1442.
-- Zj: share the questionnaire with staff; answers become company facts v2.
+### Open items
+- Test one AI suggestion and one page draft on Vercel; trash the test draft in WordPress.
+- Zj: share the questionnaire with staff; answers become company facts v2 (edit `company-facts.md`, then `node extensions/ab/content/build-facts.mjs`).
+- Switch the Dashboard to real data when Search Console has a few weeks of data: `AB_DASHBOARD_DATA=real` in Vercel.
+- Two pre-existing upstream test failures (not ours to break, documented in `docs/AB-CODEMAP.md`): `lib/account.test.ts` (AB tables have no `User` relation) and `app/(dashboard)/settings/page.test.tsx` (reads local `.env`).
+- Local Docker image is a few commits behind `ab-main` (no team workspace code locally). Rebuild before local testing: `docker compose up -d --build`.
+- `docs/AB-README.md` (start, stop, back up DB, deploy) not written yet.
 - Decide: keep or drop the `Co-Authored-By` line in commits (upstream `CLAUDE.md` says no AI attribution; it applies to upstream, not this fork).
 - AI client has no refusal fallback (only on the SDK beta endpoint). Refusals fail with a clear error.
 - `package-lock.json` was merged by hand: on Windows, `npm install` strips the `libc` markers the Linux builds need. Do not regenerate it; merge by hand.
 
 ## 9. Demo script
-1. Open the Vercel link (fallback `localhost:3001`) → dashboard with real issues. Open it a minute early: Neon free wakes from sleep in a few seconds.
+1. Open the Vercel link (fallback `localhost:3001`) → Dashboard (sample numbers; see the handbook's internal page). Open it a minute early: Neon free wakes from sleep in a few seconds.
 2. Pick a page with a weak/missing title or description → Suggest fix → show old vs new → Approve → Copy.
 3. Generate "BPO Services" page draft → Approve → open WordPress Pages → Drafts → it's there, not live.
 4. Show History.
