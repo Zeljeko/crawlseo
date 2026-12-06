@@ -183,6 +183,8 @@ Nice to have (drop if short on time): dashboard summary card, History polish, wh
 - **Not yet confirmed on Vercel:** an AI suggestion and a page draft to WordPress (the risk: runs after the response within 300 s, and WordPress now gets requests from a Vercel IP). Test once before a client demo.
 - Founder handbook (10 pages, last page internal only, shows sample data marked red): `D:/Codebases/website-optimizer/docs/AI-Website-Optimizer-Handbook.pdf`, source in `docs/handbook-src` next to it (outside the repo; re-render with `node render.cjs <out.pdf>`).
 - Must-have 10 (`docs/AB-DEMO.md`) was replaced by that handbook.
+- **Presenter deck for the founder** (Zj presents; 13 pages: why, how, the two pages, safety and cost, sample-data notice, roadmap done/open/next, 5 decisions for the founder): `D:/Codebases/website-optimizer/docs/AI-Website-Optimizer-Build-Review.pdf`. Rebuild in `docs/handbook-src`: `node build-presenter.cjs` then `node render.cjs <out.pdf> presenter.html` (it reuses the handbook's screen pages).
+- **Jira AB-97** ("ABBSS AI SEO MVP", status Done, 17 points) description filled from this build (2026-12-02): user story, 3 acceptance criteria, details, dependencies, non-functional and test notes. Ticked: Built with Claude Code, DoR (user story, 2+ AC, dependencies), DoD (unit tests, docs). Left for Zj: the other checkboxes and the side fields (Labels, Request Type, Parent).
 
 ### Wednesday morning: buffer + demo prep
 - Fix bugs, run the demo on the Vercel link start to finish, write `docs/AB-README.md` (start, stop, back up DB, deploy).
