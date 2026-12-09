@@ -11,13 +11,15 @@ import type { PrismaClient } from "@prisma/client";
  * Who is a teammate:
  * - AB_TEAM_EMAILS set (comma-separated): only those people may sign in.
  * - Unset (the current choice): anyone with the owner's email domain
- *   (@ab-businesssupport.com). Other domains are refused, also if the Google
- *   consent screen is ever switched from Internal to External.
+ *   (@ab-businesssupport.com), plus any domain in AB_TEAM_DOMAINS
+ *   (comma-separated, e.g. ab-contactsolutions.com). Other domains are
+ *   refused, also if the Google consent screen is ever switched from
+ *   Internal to External.
  * With neither variable set the app behaves like upstream crawlseo.
  */
 
 type Env = Record<string, string | undefined>;
-type Team = { owner: string; members: Set<string> | null; domain: string | null };
+type Team = { owner: string; members: Set<string> | null; domains: Set<string> | null };
 
 function norm(email: string | null | undefined): string {
   return (email ?? "").trim().toLowerCase();
@@ -32,16 +34,21 @@ export function teamConfig(env: Env = process.env): Team | null {
   const owner = norm(env.AB_TEAM_OWNER_EMAIL);
   const list = (env.AB_TEAM_EMAILS ?? "").split(/[,\s]+/).map(norm).filter(Boolean);
   if (!owner && list.length === 0) return null;
-  if (list.length === 0) return { owner, members: null, domain: domainOf(owner) };
+  if (list.length === 0) {
+    const extra = (env.AB_TEAM_DOMAINS ?? "").split(/[,\s]+/).map(norm).map((d) => d.replace(/^@/, "")).filter(Boolean);
+    const own = domainOf(owner);
+    return { owner, members: null, domains: new Set(own ? [own, ...extra] : extra) };
+  }
   const members = new Set(list);
   if (owner) members.add(owner);
-  return { owner, members, domain: null };
+  return { owner, members, domains: null };
 }
 
 function isMember(team: Team, email: string): boolean {
   if (!email) return false;
   if (team.members) return team.members.has(email);
-  return team.domain !== null && domainOf(email) === team.domain;
+  const d = domainOf(email);
+  return team.domains !== null && d !== null && team.domains.has(d);
 }
 
 /** May this Google account sign in? True when no team is configured. */

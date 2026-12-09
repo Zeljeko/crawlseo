@@ -43,7 +43,7 @@ Business goal behind it: reposition AB on its website as a **general BPO / outso
 | AI | **Anthropic API, Claude Sonnet 5.5** (`claude-sonnet-5-5`), $2 / $10 per 1M tokens in/out | Quality matters (public website copy). **Only $20 prepaid exists.** No free LLM routers |
 | AI calls | All behind **one wrapper function** | Provider/model can be swapped in one place |
 | Design | Pipeline, human in the loop, drafts only | Safety and predictability |
-| Workspace | **One shared workspace** (Day 2). `AB_TEAM_OWNER_EMAIL` = Zj owns the sites; every `@ab-businesssupport.com` account signs in as a teammate and sees the same data (`extensions/ab/team.ts`). Optional `AB_TEAM_EMAILS` narrows it to a list. Replaces `DISABLE_REGISTRATION` | Founder must not set anything up; anyone in the company may use it (Zj's call) |
+| Workspace | **One shared workspace** (Day 2). `AB_TEAM_OWNER_EMAIL` = Zj owns the sites; every `@ab-businesssupport.com` and `@ab-contactsolutions.com` account (`AB_TEAM_DOMAINS`) signs in as a teammate and sees the same data (`extensions/ab/team.ts`). Optional `AB_TEAM_EMAILS` narrows it to a list. Replaces `DISABLE_REGISTRATION` | Founder must not set anything up; anyone in the company may use it (Zj's call) |
 | Look | Keel design system (`D:/Codebases/keel`) mapped onto crawlseo tokens in `app/ab-theme.css`; simple menu by default | Company look; founder sees only what she needs |
 | Dashboard data | **Sample numbers by default** (`demoDashboard()`), also on Vercel; `AB_DASHBOARD_DATA=real` switches to real data, `?real=1` previews it | Demo and gallery photos (Zj's call). Never present sample numbers as AB results |
 

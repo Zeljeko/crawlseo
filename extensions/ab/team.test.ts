@@ -45,6 +45,23 @@ describe("company mode (owner only, no list)", () => {
   });
 });
 
+describe("extra company domains (AB_TEAM_DOMAINS)", () => {
+  const multi = { AB_TEAM_OWNER_EMAIL: "owner@ab.test", AB_TEAM_DOMAINS: "AB-Contact.test, @other.test" };
+
+  it("lets people from the extra domains in, as teammates", () => {
+    expect(isAllowedEmail("agent@ab-contact.test", multi)).toBe(true);
+    expect(isAllowedEmail("x@other.test", multi)).toBe(true);
+    expect(isSharedGuest("agent@ab-contact.test", multi)).toBe(true);
+    expect(isAllowedEmail("anyone@ab.test", multi)).toBe(true);
+  });
+
+  it("still refuses other domains and look-alikes", () => {
+    expect(isAllowedEmail("x@gmail.com", multi)).toBe(false);
+    expect(isAllowedEmail("x@evil-ab-contact.test", multi)).toBe(false);
+    expect(isAllowedEmail("x@ab-contact.test.evil.com", multi)).toBe(false);
+  });
+});
+
 describe("workspaceUserId", () => {
   const db = { user: { findUnique: vi.fn().mockResolvedValue({ id: "owner-id" }) } };
 
