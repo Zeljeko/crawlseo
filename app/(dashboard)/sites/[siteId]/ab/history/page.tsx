@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, Check, FileText, Sparkles, TriangleAlert, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Check, FileText, Mail, Sparkles, TriangleAlert, X, type LucideIcon } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDay } from "@/lib/format";
@@ -31,6 +31,8 @@ const ICONS: Record<string, { Icon: LucideIcon; cls: string }> = {
   "suggestion.rejected": { Icon: X, cls: "text-muted-foreground" },
   "wordpress.draft_created": { Icon: FileText, cls: "text-text-strong" },
   "wordpress.draft_failed": { Icon: TriangleAlert, cls: "text-danger" },
+  "report.sent": { Icon: Mail, cls: "text-text-strong" },
+  "report.failed": { Icon: TriangleAlert, cls: "text-danger" },
 };
 
 function dayKey(d: Date): string {
@@ -76,7 +78,7 @@ export default async function AbHistoryPage({ params }: Props) {
     <div className="max-w-[900px]">
       <PageHeader
         title="History"
-        description={`Every AI suggestion, every approve or reject, and every WordPress draft for ${site.domain}, newest first. Times in UTC.`}
+        description={`Every AI suggestion, every approve or reject, every WordPress draft and every weekly report for ${site.domain}, newest first. Times in UTC.`}
         actions={
           <Link href={`/sites/${siteId}/ab`} className={buttonVariants({ variant: "outline" })}>
             <ArrowLeft />

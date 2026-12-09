@@ -52,7 +52,9 @@ Done:
 - API: `POST /api/ab/sites/[siteId]/suggest`, `POST /api/ab/sites/[siteId]/draft` (both `maxDuration = 300`, return a job id polled via `/api/jobs/[jobId]`), `POST /api/ab/suggestions/[suggestionId]` (`{ decision }`).
 - Pages: `/sites/[siteId]/ab` (fix list, page draft form, review queue, recently decided, total spend) and `/sites/[siteId]/ab/history` (`AbAuditLog` rows whose `details.siteId` matches).
 
-Audit actions: `suggestion.created`, `suggestion.approved`, `suggestion.rejected`, `wordpress.draft_created`, `wordpress.draft_failed`. Every row's `details` has `siteId`.
+- Weekly scan and report email: `app/api/ab/cron/weekly/route.ts` (Vercel Cron, Mondays `0 0 * * 1` UTC = 8:00 Manila, `CRON_SECRET` bearer, `?force=1` sends again) calls `runWeeklyReport` in `extensions/ab/weekly.ts`: per site it scans inside the request (on Vercel the upstream cron never schedules crawls), builds the report (`extensions/ab/report.ts`: health and problems vs the scan of a week before, new and fixed problems by kind, Search Console last 7 days vs the 7 before, AI suggestions waiting) and emails `AB_REPORT_EMAILS` through upstream `lib/email/send.ts` (`SMTP_*` env). Skips a site that got a report in the last 6 days. Real data only.
+
+Audit actions: `suggestion.created`, `suggestion.approved`, `suggestion.rejected`, `wordpress.draft_created`, `wordpress.draft_failed`, `report.sent`, `report.failed` (actor `system`). Every row's `details` has `siteId`.
 
 Deviation from the plan: no "Suggest fix" button on the upstream crawl page. The AB page lists the title and meta problems itself, so the crawl page stays untouched.
 
@@ -72,6 +74,8 @@ Every change to an upstream file. Keep this list short.
 | `lib/auth.ts` | `signIn` refuses emails outside the team (owner's domain plus `AB_TEAM_DOMAINS`, or `AB_TEAM_EMAILS` when set); `session` maps a teammate to the owner's user id (`extensions/ab/team.ts`) | One shared workspace for the AB team |
 | `app/(dashboard)/settings/actions.ts` | Teammates may not delete the account or disconnect Google | They would wipe the shared workspace |
 | `components/layout/app-shell.test.tsx` | Expects the AB logo label and the simple menu; allows the `ab` route | Tests follow the fork |
+| `vercel.json` | Second cron: `/api/ab/cron/weekly` at `0 0 * * 1` | Weekly scan and report email; no hook for Vercel crons |
+| `.env.example` | Appended `AB_REPORT_EMAILS` | Documents the weekly report setting |
 | `package.json`, `package-lock.json` | Added `@anthropic-ai/sdk` 1.12.0 (pinned) and its 6 deps | AI client. The lock was merged by hand: only new entries added. Running `npm install` on Windows (npm 10/11) strips the `libc` markers the Alpine image needs, so on conflict re-merge, do not regenerate |
 
 Not upstream edits (new files only): `docker-compose.override.yml` (build from fork, app on `127.0.0.1:3001`), `docs/HANDOVER.md`, this file.
@@ -103,3 +107,9 @@ Crawl speed (`CRAWL_BATCH_SIZE=4`, `CRAWL_FETCH_TIMEOUT_MS=30000`) is set on the
 
 - First time: `npm ci`, then `npx prisma generate` (needs any valid `DATABASE_URL`).
 - Run: `npx vitest run <path> --pool=forks --maxWorkers=1`.
+
+## Weekly report settings (Vercel, Production)
+
+- `AB_REPORT_EMAILS`: who gets the report, comma-separated (Zj only for now).
+- `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_SECURE=true`, `SMTP_USER` (the sending Google Workspace mailbox), `SMTP_PASSWORD` (an app password of that mailbox, Sensitive), `SMTP_FROM` (e.g. `"AI Website Optimizer <mailbox@ab-businesssupport.com>"`).
+- Test after a deploy: `curl -H "Authorization: Bearer $CRON_SECRET" "https://abbss-website-optimizer.vercel.app/api/ab/cron/weekly?force=1"` (takes 1 to 3 minutes; it scans first).

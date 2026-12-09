@@ -190,6 +190,12 @@ Nice to have (drop if short on time): dashboard summary card, History polish, wh
 - Fix bugs, run the demo on the Vercel link start to finish, write `docs/AB-README.md` (start, stop, back up DB, deploy).
 - Fallback if Vercel fails: demo by screen share from the laptop.
 
+**Phase 2 started (2026-12-09):**
+- Sign-in also allows `@ab-contactsolutions.com` (`AB_TEAM_DOMAINS`, set in Vercel by Zj).
+- Overview and Dashboard real data checked against Neon (health 84, 41 pages, 125 problems, Search Console from 2026-11-22).
+- Weekly scan + report email built (Zj's choices: Monday 8:00 Manila, only Zj gets it for now, sent through a Google Workspace mailbox with an app password). Code and settings: `docs/AB-CODEMAP.md`, "Weekly report settings". Needs Zj: the SMTP env vars and `AB_REPORT_EMAILS` in Vercel, then one forced test run.
+- Zj has Administrator access to the Google Analytics account. Next candidates: Google Analytics on the Dashboard, page speed.
+
 ### Open items
 - Test one AI suggestion and one page draft on Vercel; trash the test draft in WordPress.
 - Zj: share the questionnaire with staff; answers become company facts v2 (edit `company-facts.md`, then `node extensions/ab/content/build-facts.mjs`).

@@ -23,6 +23,8 @@ export const ACTION_LABELS: Record<string, string> = {
   "suggestion.rejected": "Rejected",
   "wordpress.draft_created": "WordPress draft created",
   "wordpress.draft_failed": "WordPress draft failed",
+  "report.sent": "Weekly report emailed",
+  "report.failed": "Weekly report not sent",
 };
 
 export const AI_BUDGET_USD = 20;
