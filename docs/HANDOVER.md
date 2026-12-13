@@ -197,7 +197,8 @@ Nice to have (drop if short on time): dashboard summary card, History polish, wh
 - Zj has Administrator access to the Google Analytics account. Next candidates: Google Analytics on the Dashboard, page speed.
 
 ### Open items
-- Test one AI suggestion and one page draft on Vercel; trash the test draft in WordPress.
+- AI on Vercel confirmed (2026-12-02, from AbAuditLog): meta suggestions approved and a page draft created as WordPress draft #1490. Trash draft #1490 in WordPress if not done yet.
+- Weekly report: test sent from Vercel on 2026-12-10 (SMTP_USER must be the primary mailbox; an alias cannot log in, it goes in SMTP_FROM).
 - Zj: share the questionnaire with staff; answers become company facts v2 (edit `company-facts.md`, then `node extensions/ab/content/build-facts.mjs`).
 - Switch the Dashboard to real data when Search Console has a few weeks of data: `AB_DASHBOARD_DATA=real` in Vercel.
 - Two pre-existing upstream test failures (not ours to break, documented in `docs/AB-CODEMAP.md`): `lib/account.test.ts` (AB tables have no `User` relation) and `app/(dashboard)/settings/page.test.tsx` (reads local `.env`).
