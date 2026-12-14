@@ -196,17 +196,45 @@ Nice to have (drop if short on time): dashboard summary card, History polish, wh
 - Weekly scan + report email built (Zj's choices: Monday 8:00 Manila, only Zj gets it for now, sent through a Google Workspace mailbox with an app password). Code and settings: `docs/AB-CODEMAP.md`, "Weekly report settings". Needs Zj: the SMTP env vars and `AB_REPORT_EMAILS` in Vercel, then one forced test run.
 - Zj has Administrator access to the Google Analytics account. Next candidates: Google Analytics on the Dashboard, page speed.
 
-### Open items
-- AI on Vercel confirmed (2026-12-02, from AbAuditLog): meta suggestions approved and a page draft created as WordPress draft #1490. Trash draft #1490 in WordPress if not done yet.
-- Weekly report: test sent from Vercel on 2026-12-10 (SMTP_USER must be the primary mailbox; an alias cannot log in, it goes in SMTP_FROM).
-- Zj: share the questionnaire with staff; answers become company facts v2 (edit `company-facts.md`, then `node extensions/ab/content/build-facts.mjs`).
-- Switch the Dashboard to real data when Search Console has a few weeks of data: `AB_DASHBOARD_DATA=real` in Vercel.
-- Two pre-existing upstream test failures (not ours to break, documented in `docs/AB-CODEMAP.md`): `lib/account.test.ts` (AB tables have no `User` relation) and `app/(dashboard)/settings/page.test.tsx` (reads local `.env`).
-- Local Docker image is a few commits behind `ab-main` (no team workspace code locally). Rebuild before local testing: `docker compose up -d --build`.
-- `docs/AB-README.md` (start, stop, back up DB, deploy) not written yet.
+### Open items (as of 2026-12-14)
+
+Done since the MVP: AI on Vercel confirmed (2026-12-02: meta suggestions approved, page draft = WordPress draft #1490); weekly report sent from Vercel (2026-12-10); `@ab-contactsolutions.com` sign-in (`AB_TEAM_DOMAINS`).
+
+**Zj, small:**
+- Trash WordPress test draft #1490 if not done.
+- Gmail > Settings > Accounts > "Send mail as": add `noreply@ab-businesssupport.com` as an alias, so reports show that sender. Note: `SMTP_USER` must be the primary mailbox (an alias cannot log in); the alias goes in `SMTP_FROM`.
+- Switch the Dashboard to real data (`AB_DASHBOARD_DATA=real` in Vercel, redeploy) if not done. `?demo=1` still shows sample numbers.
+- Add the founder to `AB_REPORT_EMAILS` once the report looks right.
+- Jira AB-97: side fields (Labels, Request Type, Parent) and the remaining checkboxes.
+
+**Founder decisions:**
+- Company facts: founder check, plus the staff questionnaire, become facts v2 (edit `company-facts.md`, then `node extensions/ab/content/build-facts.mjs`).
+- Allow a free SEO plugin (Yoast or Rank Math), so approved meta changes skip copy and paste.
+- Name the approver.
+- Google Analytics ownership: Zj is now Administrator of the GA account; add a company account as a second Administrator. Do not remove the outside owner without the founder's OK.
+- Adopt or keep as a demo. Vercel Hobby is non-commercial; adopting means Vercel Pro (about $20 a month).
+
+**Build, phase 2 (prepared below):** Google Analytics on the Dashboard, page speed, database backups, `docs/AB-README.md`.
+
+**Build, phase 3 and later:** safe edits to live pages (needs the SEO plugin), industry pages, structured data checks, AI search visibility checks. Later, only if worth it: paid keyword data, auto-approve tiny fixes.
+
+**Housekeeping:**
+- Handbook and presenter PDFs are out of date (sample-number pages, no weekly report, no second domain). Source: `D:/Codebases/website-optimizer/docs/handbook-src`.
+- Local Docker image is behind `ab-main`; rebuild before local testing: `docker compose up -d --build`.
 - Decide: keep or drop the `Co-Authored-By` line in commits (upstream `CLAUDE.md` says no AI attribution; it applies to upstream, not this fork).
+- Two pre-existing upstream test failures (documented in `docs/AB-CODEMAP.md`): `lib/account.test.ts`, `app/(dashboard)/settings/page.test.tsx`.
 - AI client has no refusal fallback (only on the SDK beta endpoint). Refusals fail with a clear error.
 - `package-lock.json` was merged by hand: on Windows, `npm install` strips the `libc` markers the Linux builds need. Do not regenerate it; merge by hand.
+- Neon free sometimes sleeps or drops the first connection; retry a read-only check once before debugging.
+
+### Phase 2 prep
+
+Suggested order: backups and README first (small, remove risk), then Google Analytics, then page speed. Ask Zj before starting each.
+
+1. **Database backups.** Neon free keeps only a short restore window. Option A: a scheduled GitHub Action runs `pg_dump` nightly and keeps the dumps as private artifacts or in private storage. Option B: Neon branch snapshots. Needs from Zj: where dumps may live; `DATABASE_URL` as a GitHub Actions secret (Zj pastes it).
+2. **`docs/AB-README.md`.** Start, stop, deploy, env vars, back up and restore, weekly report test command. No code.
+3. **Google Analytics on the Dashboard.** Real visitors (with history from before the tool) next to Search Console. Needs from Zj first: which of the two GA4 properties (`G-7PNB8PBLTZ`, `G-PKK1R993FM`) gets the traffic, and its property id. Two ways in: (a) enable "Google Analytics Data API" in Google Cloud project `ab-website-optimizer`, add scope `analytics.readonly`, users sign in again; or (b) a service account added as Viewer on the GA property, key in Vercel (may be blocked by the Workspace org policy). Prefer (a) unless Zj prefers no re-consent. Read with the Data API in a SHORT job, store daily rows in a new AB table, show on the Dashboard.
+4. **Page speed.** Upstream has a vitals feature (`lib/google/pagespeed-client.ts`, env `GOOGLE_PAGESPEED_KEY`, free key from Google Cloud). It is a LONG job, so the upstream cron never runs it on Vercel. Run it from the weekly route for the key pages, or in its own weekly route, and add the result to the Dashboard and the weekly email.
 
 ## 9. Demo script
 1. Open the Vercel link (fallback `localhost:3001`) → Dashboard (sample numbers; see the handbook's internal page). Open it a minute early: Neon free wakes from sleep in a few seconds.
