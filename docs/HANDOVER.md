@@ -219,8 +219,8 @@ Done since the MVP: AI on Vercel confirmed (2026-12-02: meta suggestions approve
 **Build, phase 3 and later:** safe edits to live pages (needs the SEO plugin), industry pages, structured data checks, AI search visibility checks. Later, only if worth it: paid keyword data, auto-approve tiny fixes.
 
 **Housekeeping:**
-- Handbook and presenter PDFs are out of date (sample-number pages, no weekly report, no second domain). Source: `D:/Codebases/website-optimizer/docs/handbook-src`.
-- Local Docker image is behind `ab-main`; rebuild before local testing: `docker compose up -d --build`.
+- Handbook and presenter PDFs updated 2026-12-14 (second domain, weekly report, real Dashboard, new roadmap). They assume `AB_DASHBOARD_DATA=real` is set; the Dashboard screenshots stay sample numbers and say so. Source: `D:/Codebases/website-optimizer/docs/handbook-src` (`node build-presenter.cjs`, then `node render.cjs <pdf> <html>`).
+- Local Docker image rebuilt from `ab-main` on 2026-12-14 (`localhost:3001` healthy). The first try failed at `npx prisma generate` and Docker Desktop hung; after a Docker Desktop restart the same build passed, so treat that failure as the flaky network. Rebuild after future changes: `docker compose up -d --build`.
 - Decide: keep or drop the `Co-Authored-By` line in commits (upstream `CLAUDE.md` says no AI attribution; it applies to upstream, not this fork).
 - Two pre-existing upstream test failures (documented in `docs/AB-CODEMAP.md`): `lib/account.test.ts`, `app/(dashboard)/settings/page.test.tsx`.
 - AI client has no refusal fallback (only on the SDK beta endpoint). Refusals fail with a clear error.
